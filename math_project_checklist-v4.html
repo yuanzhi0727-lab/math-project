@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>校內數學專題競賽｜小論文格式檢核簡報</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-bright: #2563eb;
+    --accent: #0d9488;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --bg: #f1f5f9;
+    --card: rgba(255, 255, 255, 0.92);
+    --text: #0f172a;
+    --muted: #475569;
+    --border: rgba(203, 213, 225, 0.85);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 50%, #f8fafc 100%);
+    color: var(--text);
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* 全螢幕背景幾何連線粒子 Canvas */
+  #particleCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* 慶祝彩帶 Canvas */
+  #confettiCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  /* 頂部毛玻璃狀態列 */
+  header {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+
+  .brand {
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(248, 250, 252, 0.9);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .timer-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .timer-btn:active {
+    transform: scale(0.94);
+  }
+
+  .timer-btn.reset {
+    background: #64748b;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(226, 232, 240, 0.7);
+    z-index: 20;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-bright), var(--accent));
+    width: 11.11%;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 3D 景深簡報主舞台 */
+  main {
+    flex: 1;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    overflow: hidden;
+    perspective: 1400px;
+    z-index: 10;
+  }
+
+  .slide {
+    position: absolute;
+    width: calc(100% - 32px);
+    max-width: 920px;
+    height: calc(100% - 32px);
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 24px;
+    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+    border: 1px solid var(--border);
+    padding: 36px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+    transform-style: preserve-3d;
+    will-change: transform, opacity, filter;
+
+    /* 預設（未來頁）：在前方放大微透明等待進入 */
+    opacity: 0;
+    pointer-events: none;
+    filter: blur(4px);
+    transform: translate3d(60px, 0, 120px) scale(1.06);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.5s ease,
+                filter 0.5s ease;
+  }
+
+  /* 過去頁：向後景深縮小淡出 */
+  .slide.prev {
+    opacity: 0;
+    pointer-events: none;
+    filter: blur(4px);
+    transform: translate3d(-60px, 0, -140px) scale(0.9);
+  }
+
+  /* 當前頁：清晰歸位 */
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  /* 元素依序進場動畫 (Stagger Animation) */
+  .slide .stagger {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide.active .stagger {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .slide.active .stagger-1 { transition-delay: 0.08s; }
+  .slide.active .stagger-2 { transition-delay: 0.16s; }
+  .slide.active .stagger-3 { transition-delay: 0.24s; }
+  .slide.active .stagger-4 { transition-delay: 0.32s; }
+  .slide.active .stagger-5 { transition-delay: 0.40s; }
+
+  /* 標籤與大標題 */
+  .pill {
+    display: inline-block;
+    background: #dbeafe;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    width: fit-content;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+  }
+
+  .pill.accent {
+    background: #ccfbf1;
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(13, 148, 136, 0.12);
+  }
+
+  h1 {
+    font-size: 2.45rem;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1.25;
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-size: 1.95rem;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 14px;
+  }
+
+  .key-point {
+    font-size: 1.22rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .key-point strong {
+    color: var(--primary);
+  }
+
+  /* 互動動作列：流光按鈕 + 勾選完成 */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .btn-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    border-radius: 14px;
+    border: 2.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-check:hover {
+    border-color: var(--primary-bright);
+    background: #eff6ff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.15);
+  }
+
+  .btn-check.done {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+    box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
+  }
+
+  .btn-example {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: 14px;
+    border: 2.5px solid var(--primary-bright);
+    background: #eff6ff;
+    color: var(--primary);
+    font-size: 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-example::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+    transform: skewX(-25deg);
+    transition: left 0.6s ease;
+  }
+
+  .btn-example:hover::after {
+    left: 140%;
+  }
+
+  .btn-example:hover {
+    background: var(--primary-bright);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+  }
+
+  /* 點擊後出現的範例面板 */
+  .example-drawer {
+    display: none;
+    background: rgba(248, 250, 252, 0.95);
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 20px 24px;
+    animation: drawerPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .example-drawer.open {
+    display: block;
+  }
+
+  @keyframes drawerPop {
+    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .ex-title {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 10px;
+    letter-spacing: 0.03em;
+  }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .box-bad {
+    background: #fef2f2;
+    border: 1.5px solid #fecaca;
+    color: #991b1b;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+
+  .box-good {
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    color: #166534;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+
+  /* 視覺積木格 */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .mini-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 16px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .mini-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  .mini-card .num {
+    font-weight: 900;
+    color: var(--primary-bright);
+    font-size: 1rem;
+  }
+
+  .mini-card .ttl {
+    font-weight: 800;
+    font-size: 1.08rem;
+    margin-top: 2px;
+  }
+
+  .mini-card .sub {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* 字體規格表 */
+  .font-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .font-table th, .font-table td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+  }
+
+  .font-table th {
+    background: #eff6ff;
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  .math-var {
+    font-family: "Times New Roman", Georgia, serif;
+    font-style: italic;
+    font-size: 1.15em;
+  }
+  .math-reg {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 1.15em;
+  }
+
+  /* 總結儀表板 */
+  .score-panel {
+    background: linear-gradient(135deg, var(--primary), #1d4ed8);
+    color: white;
+    border-radius: 18px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 28px rgba(30, 58, 138, 0.25);
+  }
+
+  .score-big {
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: #fde047;
+  }
+
+  /* 右下角導覽按鈕 */
+  .nav-bar {
+    position: fixed;
+    bottom: 18px;
+    right: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    border: 1px solid var(--border);
+    z-index: 50;
+  }
+
+  .page-num {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--muted);
+    min-width: 54px;
+    text-align: center;
+  }
+
+  .nav-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: var(--primary-bright);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+
+  .nav-btn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .nav-btn:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  /* 手機版適配 */
+  @media (max-width: 720px) {
+    main {
+      padding: 10px 10px 76px 10px;
+    }
+    .slide {
+      width: calc(100% - 20px);
+      height: calc(100% - 82px);
+      padding: 24px 20px;
+      justify-content: flex-start;
+    }
+    h1 {
+      font-size: 1.7rem;
+    }
+    h2 {
+      font-size: 1.4rem;
+    }
+    .key-point {
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+    }
+    .grid-3 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .vs-grid {
+      grid-template-columns: 1fr;
+    }
+    .btn-check, .btn-example {
+      width: 100%;
+      justify-content: center;
+      padding: 12px 18px;
+      font-size: 1rem;
+    }
+    .nav-bar {
+      bottom: 12px;
+      right: 12px;
+      padding: 6px 10px;
+    }
+    .nav-btn {
+      padding: 8px 14px;
+      font-size: 0.88rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景幾何連線粒子畫布 -->
+<canvas id="particleCanvas"></canvas>
+<!-- 達標彩帶慶祝畫布 -->
+<canvas id="confettiCanvas"></canvas>
+
+<header>
+  <div class="brand">📐 校內數學專題競賽｜格式檢核</div>
+  <div class="timer-box">
+    <span>⏱️ <span id="timerText">05:00</span></span>
+    <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">開始</button>
+    <button class="timer-btn reset" onclick="resetTimer()">重設</button>
+  </div>
+</header>
+<div class="progress-track">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<main id="stage">
+
+  <!-- 第 1 頁：封面 -->
+  <section class="slide active">
+    <span class="pill stagger stagger-1">FINAL CHECK｜倒數衝刺</span>
+    <h1 class="stagger stagger-2">校內數學專題競賽<br>小論文格式逐項檢核</h1>
+    <p class="key-point stagger stagger-3">
+      一頁一項，請對照你們的專題檔案逐一確認。<br>
+      每頁皆可<strong>「勾選完成」</strong>並點擊<strong>「查看範例」</strong>對照標準寫法。
+    </p>
+    <div class="grid-3 stagger stagger-4">
+      <div class="mini-card">
+        <div class="num">ITEM 01 - 03</div>
+        <div class="ttl">架構・頁數・字體</div>
+        <div class="sub">六大章節與版面字級規範</div>
+      </div>
+      <div class="mini-card">
+        <div class="num">ITEM 04 - 06</div>
+        <div class="ttl">公式・圖表・引註</div>
+        <div class="sub">斜體規則與圖下表上原則</div>
+      </div>
+      <div class="mini-card">
+        <div class="num">ITEM 07 & 總結</div>
+        <div class="ttl">PDF 轉檔與結算</div>
+        <div class="sub">檢視格式達標總分</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 2 頁：檢核 1（六大主題架構） -->
+  <section class="slide">
+    <span class="pill accent stagger stagger-1">檢核項目 1 / 7｜文章架構</span>
+    <h2 class="stagger stagger-2">1. 是否完整包含「小論文六大主題」？</h2>
+    <p class="key-point stagger stagger-3">
+      缺少任何一個主標題，或標題名稱自行亂改，都會被視為架構不完整。
+    </p>
+
+    <div class="action-row stagger stagger-4">
+      <button class="btn-check" id="chk-0" onclick="toggleCheck(0)">⬜ 我們已確認架構完整</button>
+      <button class="btn-example" onclick="toggleExample('ex-0')">💡 點擊查看標準範例</button>
+    </div>
+
+    <div class="example-drawer stagger stagger-5" id="ex-0">
+      <div class="ex-title">📌 標準六大主題架構（標題編號須一致）</div>
+      <div class="grid-3">
+        <div class="mini-card"><div class="num">壹、前言</div><div class="sub">研究動機、研究目的</div></div>
+        <div class="mini-card"><div class="num">貳、文獻探討</div><div class="sub">名詞定義、先備定理</div></div>
+        <div class="mini-card"><div class="num">參、研究方法</div><div class="sub">推演策略、使用軟體</div></div>
+        <div class="mini-card"><div class="num">肆、研究分析與結果</div><div class="sub">核心證明、數據圖表</div></div>
+        <div class="mini-card"><div class="num">伍、研究結論與建議</div><div class="sub">呼應目的、未來展望</div></div>
+        <div class="mini-card"><div class="num">陸、參考文獻</div><div class="sub">APA 格式條列</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 3 頁：檢核 2（頁數與邊界） -->
+  <section class="slide">
+    <span class="pill accent stagger stagger-1">檢核項目 2 / 7｜篇幅與版面</span>
+    <h2 class="stagger stagger-2">2. 本文頁數是否落在「4 ～ 10 頁」合理範圍內？</h2>
+    <p class="key-point stagger stagger-3">
+      <strong>不含封面與參考文獻</strong>，本文必須介於 4 到 10 頁之間，且每頁皆須標示頁碼。
+    </p>
+
+    <div class="action-row stagger stagger-4">
+      <button class="btn-check" id="chk-1" onclick="toggleCheck(1)">⬜ 我們已確認頁數與版面合規</button>
+      <button class="btn-example" onclick="toggleExample('ex-1')">💡 點擊查看版面設定範例</button>
+    </div>
+
+    <div class="example-drawer stagger stagger-5" id="ex-1">
+      <div class="ex-title">📌 版面與頁數計算標準</div>
+      <div class="vs-grid">
+        <div class="box-bad">
+          <strong>❌ 常見錯誤：</strong><br>
+          • 把封面頁與參考文獻算進去才剛好 4 頁（實際本文只有 2 頁）。<br>
+          • 忘記插入頁碼，或上下左右邊界留太窄。
+        </div>
+        <div class="box-good">
+          <strong>⭕ 正確標準：</strong><br>
+          • <strong>紙張與邊界</strong>：A4 直式橫書，上下左右邊界皆設為 <strong>2 cm</strong>。<br>
+          • <strong>頁數與頁碼</strong>：本文（壹～伍）共 4～10 頁，頁尾置中插入頁碼。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 4 頁：檢核 3（標題與內文字體規定） -->
+  <section class="slide">
+    <span class="pill accent stagger stagger-1">檢核項目 3 / 7｜字體與字級規範</span>
+    <h2 class="stagger stagger-2">3. 標題、內文與英數字的「字體與大小」是否統一？</h2>
+    <p class="key-point stagger stagger-3">
+      全篇不可混用多種中文字型；<strong>中文</strong>與<strong>英數字</strong>須分開設定標準字體。
+    </p>
+
+    <div class="action-row stagger stagger-4">
+      <button class="btn-check" id="chk-2" onclick="toggleCheck(2)">⬜ 我們已統一全篇字體與字級</button>
+      <button class="btn-example" onclick="toggleExample('ex-2')">💡 點擊查看字體與字級規定表</button>
+    </div>
+
+    <div class="example-drawer stagger stagger-5" id="ex-2">
+      <div class="ex-title">📌 小論文通用字體、字級與行距規範</div>
+      <table class="font-table">
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>中文字型</th>
+            <th>英數字型</th>
+            <th>建議字級與格式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>論文大標題</strong></td>
+            <td>標楷體（或新細明體）</td>
+            <td>Times New Roman</td>
+            <td><strong>16 ～ 18 pt</strong>，粗體、置中</td>
+          </tr>
+          <tr>
+            <td><strong>大章節標題（壹、貳…）</strong></td>
+            <td>標楷體（或新細明體）</td>
+            <td>Times New Roman</td>
+            <td><strong>14 pt</strong>，粗體、靠左對齊</td>
+          </tr>
+          <tr>
+            <td><strong>次標題（一、二…）</strong></td>
+            <td>標楷體（或新細明體）</td>
+            <td>Times New Roman</td>
+            <td><strong>12 pt</strong>，粗體、靠左對齊</td>
+          </tr>
+          <tr>
+            <td><strong>本文段落文字</strong></td>
+            <td>新細明體（或標楷體）</td>
+            <td>Times New Roman</td>
+            <td><strong>12 pt</strong>，標準字重，<strong>1.2 ～ 1.5 倍行距</strong>，首行縮排 2 字元</td>
+          </tr>
+          <tr>
+            <td><strong>圖表標題與註解</strong></td>
+            <td>標楷體 / 新細明體</td>
+            <td>Times New Roman</td>
+            <td><strong>10 ～ 11 pt</strong>，置中對齊</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 第 5 頁：檢核 4（數學公式與斜體規則） -->
+  <section class="slide">
+    <span class="pill accent stagger stagger-1">檢核項目 4 / 7｜數學公式排版</span>
+    <h2 class="stagger stagger-2">4. 「變數斜體、函數正體」且使用公式編輯器了嗎？</h2>
+    <p class="key-point stagger stagger-3">
+      不可直接貼上模糊的算式截圖，也不可用純文字的 <span class="math-reg">^</span> 或 <span class="math-reg">/</span> 硬湊複雜公式。
+    </p>
+
+    <div class="action-row stagger stagger-4">
+      <button class="btn-check" id="chk-3" onclick="toggleCheck(3)">⬜ 我們已檢查所有變數與公式</button>
+      <button class="btn-example" onclick="toggleExample('ex-3')">💡 點擊查看公式對照範例</button>
+    </div>
+
+    <div class="example-drawer stagger stagger-5" id="ex-3">
+      <div class="ex-title">📌 數學符號正斜體對照</div>
+      <div class="vs-grid">
+        <div class="box-bad">
+          <strong>❌ 錯誤寫法：</strong><br>
+          當 x 趨近 0 時，<i>sin</i>(x)/x = 1，設面積為 S，則 S = 1/2 a b <i>sin</i>C。（變數未斜體、sin 誤用斜體）
+        </div>
+        <div class="box-good">
+          <strong>⭕ 正確寫法：</strong><br>
+          當 <span class="math-var">x</span> → 0，<span class="math-reg">lim (sin <span class="math-var">x</span>)/<span class="math-var">x</span> = 1</span>；設面積為 <span class="math-var">S</span>，則 <span class="math-var">S</span> = ½ <span class="math-var">ab</span> sin <span class="math-var">C</span>。（變數斜體、固定函數正體）
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 6 頁：檢核 5（圖表位置與文圖呼應） -->
+  <section class="slide">
+    <span class="pill accent stagger stagger-1">檢核項目 5 / 7｜圖表規範</span>
+    <h2 class="stagger stagger-2">5. 圖表符合「圖下表上」且在內文中有解釋嗎？</h2>
+    <p class="key-point stagger stagger-3">
+      所有圖表必須連續編號，先在內文提到<strong>「如圖 1 所示」</strong>，再緊接著放入圖表。
+    </p>
+
+    <div class="action-row stagger stagger-4">
+      <button class="btn-check" id="chk-4" onclick="toggleCheck(4)">⬜ 我們已檢查所有圖表標題位置</button>
+      <button class="btn-example" onclick="toggleExample('ex-4')">💡 點擊查看圖表標示範例</button>
+    </div>
+
+    <div class="example-drawer stagger stagger-5" id="ex-4">
+      <div class="ex-title">📌 「圖下表上」標準位置示範</div>
+      <div class="vs-grid">
+        <div class="box-good" style="text-align: center;">
+          <strong>【圖片標題放下方】</strong><br>
+          <div style="margin: 8px auto; padding: 10px; background: white; border: 1px dashed #16a34a; border-radius: 8px; width: 70%;">📐 [幾何構造示意圖]</div>
+          <span style="font-size: 0.92rem; font-weight: 800;">圖 1 正三角形內接圓構造圖</span>
+        </div>
+        <div class="box-good" style="text-align: center;">
+          <strong>【表格標題放上方】</strong><br>
+          <span style="font-size: 0.92rem; font-weight: 800;">表 1 不同階數之遞迴解比較表</span>
+          <div style="margin: 8px auto; padding: 10px; background: white; border: 1px solid #16a34a; border-radius: 8px; width: 80%;">n=1 | n=2 | n=3 數據列</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 7 頁：檢核 6（APA 引註與參考文獻） -->
+  <section class="slide">
+    <span class="pill accent stagger stagger-1">檢核項目 6 / 7｜引註與文獻</span>
+    <h2 class="stagger stagger-2">6. 內文引註與文末「APA 參考文獻」一一對應嗎？</h2>
+    <p class="key-point stagger stagger-3">
+      引用他人定理、書籍或網路資料須在內文標註出處，且<strong>避免直接引用維基百科</strong>。
+    </p>
+
+    <div class="action-row stagger stagger-4">
+      <button class="btn-check" id="chk-5" onclick="toggleCheck(5)">⬜ 我們已核對引註與參考文獻</button>
+      <button class="btn-example" onclick="toggleExample('ex-5')">💡 點擊查看 APA 格式範例</button>
+    </div>
+
+    <div class="example-drawer stagger stagger-5" id="ex-5">
+      <div class="ex-title">📌 內文引註與文末條列對應範例</div>
+      <div class="vs-grid">
+        <div class="box-good">
+          <strong>① 內文寫法（夾註）：</strong><br>
+          根據費氏數列的性質（王小明，2023），相鄰兩項之比值會趨近於黃金比例。
+        </div>
+        <div class="box-good">
+          <strong>② 文末「陸、參考文獻」寫法：</strong><br>
+          王小明（2023）。<strong>趣味數列與幾何之美</strong>。台北：數學教育出版社。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 8 頁：檢核 7（定稿轉存 PDF 檢查） -->
+  <section class="slide">
+    <span class="pill accent stagger stagger-1">檢核項目 7 / 7｜交件前最後動作</span>
+    <h2 class="stagger stagger-2">7. 定稿後已轉存「PDF」並確認無跑版嗎？</h2>
+    <p class="key-point stagger stagger-3">
+      Word 檔在不同電腦開啟極易發生<strong>公式亂碼、字體替換或圖表跳頁</strong>，務必轉檔確認。
+    </p>
+
+    <div class="action-row stagger stagger-4">
+      <button class="btn-check" id="chk-6" onclick="toggleCheck(6)">⬜ 我們已完成 PDF 轉檔與檢查</button>
+      <button class="btn-example" onclick="toggleExample('ex-6')">💡 點擊查看轉檔檢查清單</button>
+    </div>
+
+    <div class="example-drawer stagger stagger-5" id="ex-6">
+      <div class="ex-title">📌 PDF 打開後必看的三個地方</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <div class="num">CHECK A</div>
+          <div class="ttl">公式符號是否完整</div>
+          <div class="sub">確認根號、分數線、希臘字母沒有變成亂碼或方框。</div>
+        </div>
+        <div class="mini-card">
+          <div class="num">CHECK B</div>
+          <div class="ttl">有無多餘空白頁</div>
+          <div class="sub">確認章節之間沒有因為換頁符號產生整頁空白。</div>
+        </div>
+        <div class="mini-card">
+          <div class="num">CHECK C</div>
+          <div class="ttl">標題是否被切斷</div>
+          <div class="sub">避免「表 1 標題在上一頁底部、表格卻跑到下一頁」。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 9 頁：總結與倒數叮嚀 -->
+  <section class="slide">
+    <span class="pill stagger stagger-1">SUMMARY｜檢核結果結算</span>
+    <h2 class="stagger stagger-2">🏆 專題格式完成度 & 老師最後叮嚀</h2>
+
+    <div class="score-panel stagger stagger-3">
+      <div>
+        <div style="font-size: 0.95rem; opacity: 0.9;">你們剛剛勾選的檢核項目進度</div>
+        <div id="finalStatus" style="font-size: 1.2rem; font-weight: 800; margin-top: 4px;">尚未勾選項目，請回到前面幾頁逐一檢查！</div>
+      </div>
+      <div class="score-big" id="finalScore">0 / 7</div>
+    </div>
+
+    <div class="grid-3 stagger stagger-4">
+      <div class="mini-card">
+        <div class="num">REMINDER 01</div>
+        <div class="ttl">簡報不等於論文</div>
+        <div class="sub">上台報告投影片請「字少圖多」，多放幾何圖與推導流程。</div>
+      </div>
+      <div class="mini-card">
+        <div class="num">REMINDER 02</div>
+        <div class="ttl">誠實說明研究限制</div>
+        <div class="sub">尚未推廣到一般情況的條件，大方寫進「討論與建議」反而加分。</div>
+      </div>
+      <div class="mini-card">
+        <div class="num">REMINDER 03</div>
+        <div class="ttl">全員熟悉核心證明</div>
+        <div class="sub">每位組員都要能清楚解釋推導邏輯，隨時準備回答評審提問。</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 右下角上一頁 / 下一頁按鈕 -->
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="moveSlide(-1)" disabled>◀ 上一頁</button>
+  <span class="page-num" id="pageNum">1 / 9</span>
+  <button class="nav-btn" id="nextBtn" onclick="moveSlide(1)">下一頁 ▶</button>
+</div>
+
+<script>
+  /* ================= 1. 投影片 3D 景深切換與互動邏輯 ================= */
+  let idx = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const checkState = new Array(7).fill(false);
+
+  function renderSlide() {
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === idx) {
+        s.classList.add('active');
+        s.scrollTop = 0;
+      } else if (i < idx) {
+        s.classList.add('prev');
+      }
+    });
+    document.getElementById('prevBtn').disabled = idx === 0;
+    document.getElementById('nextBtn').disabled = idx === total - 1;
+    document.getElementById('pageNum').textContent = `${idx + 1} / ${total}`;
+    document.getElementById('progressFill').style.width = `${((idx + 1) / total) * 100}%`;
+
+    // 若到達最後一頁且 7 項全滿，觸發慶祝彩帶
+    if (idx === total - 1 && checkState.filter(Boolean).length === 7) {
+      launchConfetti();
+    }
+  }
+
+  function moveSlide(step) {
+    const next = idx + step;
+    if (next >= 0 && next < total) {
+      idx = next;
+      renderSlide();
+    }
+  }
+
+  // 鍵盤左右鍵切換
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') moveSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') moveSlide(-1);
+  });
+
+  // 手機左右滑動換頁
+  let startX = 0, startY = 0;
+  const stage = document.getElementById('stage');
+  stage.addEventListener('touchstart', e => {
+    startX = e.changedTouches[0].screenX;
+    startY = e.changedTouches[0].screenY;
+  }, { passive: true });
+
+  stage.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - startX;
+    const dy = e.changedTouches[0].screenY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) {
+      moveSlide(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
+  // 勾選完成狀態
+  function toggleCheck(itemIndex) {
+    checkState[itemIndex] = !checkState[itemIndex];
+    const btn = document.getElementById(`chk-${itemIndex}`);
+    if (checkState[itemIndex]) {
+      btn.classList.add('done');
+      btn.textContent = '✅ 已完成此項檢核';
+    } else {
+      btn.classList.remove('done');
+      btn.textContent = '⬜ 點擊標記此項完成';
+    }
+    updateSummary();
+  }
+
+  // 展開/收合範例面板
+  function toggleExample(drawerId) {
+    const drawer = document.getElementById(drawerId);
+    drawer.classList.toggle('open');
+  }
+
+  function updateSummary() {
+    const count = checkState.filter(Boolean).length;
+    document.getElementById('finalScore').textContent = `${count} / 7`;
+    const status = document.getElementById('finalStatus');
+    if (count === 0) {
+      status.textContent = '尚未勾選項目，請回到前面幾頁逐一檢查！';
+    } else if (count <= 3) {
+      status.textContent = '還有不少細節需要調整，趁現在趕快補齊！';
+    } else if (count <= 6) {
+      status.textContent = '表現很棒！把最後幾項細節補齊就完美了！';
+    } else {
+      status.textContent = '🎉 7 項全數達標！準備迎接後天的成果檢視吧！';
+    }
+  }
+
+  /* ================= 2. 倒數計時器 ================= */
+  let secLeft = 300;
+  let timer = null;
+  function toggleTimer() {
+    const btn = document.getElementById('timerBtn');
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      btn.textContent = '開始';
+    } else {
+      btn.textContent = '暫停';
+      timer = setInterval(() => {
+        if (secLeft > 0) {
+          secLeft--;
+          const m = String(Math.floor(secLeft / 60)).padStart(2, '0');
+          const s = String(secLeft % 60).padStart(2, '0');
+          document.getElementById('timerText').textContent = `${m}:${s}`;
+        } else {
+          clearInterval(timer);
+          timer = null;
+          btn.textContent = '結束';
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timer);
+    timer = null;
+    secLeft = 300;
+    document.getElementById('timerText').textContent = '05:00';
+    document.getElementById('timerBtn').textContent = '開始';
+  }
+
+  /* ================= 3. 幾何連線粒子與數學符號背景 ================= */
+  const pCanvas = document.getElementById('particleCanvas');
+  const pCtx = pCanvas.getContext('2d');
+  let width, height, particles = [], mathSymbols = [];
+  const mouse = { x: null, y: null, radius: 140 };
+
+  window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+  window.addEventListener('mouseout', () => {
+    mouse.x = null;
+    mouse.y = null;
+  });
+
+  function initParticles() {
+    width = pCanvas.width = window.innerWidth;
+    height = pCanvas.height = window.innerHeight;
+    particles = [];
+    mathSymbols = [];
+
+    // 依螢幕寬度自動調整粒子密度（手機較少以維持高效流暢）
+    const count = Math.min(Math.floor((width * height) / 18000), 65);
+    const colors = ['rgba(37, 99, 235, 0.45)', 'rgba(13, 148, 136, 0.45)', 'rgba(30, 58, 138, 0.35)'];
+
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: (Math.random() - 0.5) * 0.7,
+        r: Math.random() * 2.5 + 1.5,
+        color: colors[i % colors.length]
+      });
+    }
+
+    // 漂浮數學微粒符號
+    const glyphs = ['π', '∑', '∫', '∞', 'Δ', 'θ', '√', '≈'];
+    const glyphCount = width < 720 ? 6 : 12;
+    for (let i = 0; i < glyphCount; i++) {
+      mathSymbols.push({
+        char: glyphs[i % glyphs.length],
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vy: -(Math.random() * 0.25 + 0.1),
+        vx: (Math.random() - 0.5) * 0.2,
+        size: Math.random() * 14 + 16,
+        alpha: Math.random() * 0.08 + 0.05
+      });
+    }
+  }
+
+  function animateParticles() {
+    pCtx.clearRect(0, 0, width, height);
+
+    // 繪製漂浮數學符號
+    pCtx.font = 'italic 700 20px "Times New Roman", serif';
+    for (let s of mathSymbols) {
+      s.x += s.vx;
+      s.y += s.vy;
+      if (s.y < -30) s.y = height + 30;
+      if (s.x < -30) s.x = width + 30;
+      if (s.x > width + 30) s.x = -30;
+
+      pCtx.font = `italic 700 ${s.size}px "Times New Roman", serif`;
+      pCtx.fillStyle = `rgba(30, 58, 138, ${s.alpha})`;
+      pCtx.fillText(s.char, s.x, s.y);
+    }
+
+    // 更新並繪製幾何連線粒子
+    const maxDist = width < 720 ? 110 : 145;
+    for (let i = 0; i < particles.length; i++) {
+      let p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0 || p.x > width) p.vx *= -1;
+      if (p.y < 0 || p.y > height) p.vy *= -1;
+
+      // 滑鼠引力互動
+      if (mouse.x !== null && mouse.y !== null) {
+        let dx = mouse.x - p.x;
+        let dy = mouse.y - p.y;
+        let dist = Math.hypot(dx, dy);
+        if (dist < mouse.radius) {
+          p.x += dx * 0.015;
+          p.y += dy * 0.015;
+        }
+      }
+
+      pCtx.beginPath();
+      pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      pCtx.fillStyle = p.color;
+      pCtx.fill();
+
+      // 節點連線
+      for (let j = i + 1; j < particles.length; j++) {
+        let p2 = particles[j];
+        let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+        if (dist < maxDist) {
+          let opacity = (1 - dist / maxDist) * 0.24;
+          pCtx.beginPath();
+          pCtx.moveTo(p.x, p.y);
+          pCtx.lineTo(p2.x, p2.y);
+          pCtx.strokeStyle = `rgba(37, 99, 235, ${opacity})`;
+          pCtx.lineWidth = 1;
+          pCtx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(animateParticles);
+  }
+
+  window.addEventListener('resize', initParticles);
+  initParticles();
+  animateParticles();
+
+  /* ================= 4. 滿分達標慶祝彩帶 ================= */
+  const cCanvas = document.getElementById('confettiCanvas');
+  const cCtx = cCanvas.getContext('2d');
+  let confettiPieces = [];
+  let confettiRunning = false;
+
+  function launchConfetti() {
+    if (confettiRunning) return;
+    confettiRunning = true;
+    cCanvas.width = window.innerWidth;
+    cCanvas.height = window.innerHeight;
+    confettiPieces = [];
+    const palette = ['#2563eb', '#0d9488', '#f59e0b', '#16a34a', '#ec4899'];
+
+    for (let i = 0; i < 90; i++) {
+      confettiPieces.push({
+        x: Math.random() * cCanvas.width,
+        y: -20 - Math.random() * 200,
+        w: Math.random() * 8 + 6,
+        h: Math.random() * 5 + 4,
+        vy: Math.random() * 3 + 2.5,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 8,
+        color: palette[i % palette.length]
+      });
+    }
+    animateConfetti();
+  }
+
+  function animateConfetti() {
+    cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+    let activeCount = 0;
+    for (let c of confettiPieces) {
+      c.y += c.vy;
+      c.x += c.vx;
+      c.rot += c.vRot;
+      if (c.y < cCanvas.height + 20) activeCount++;
+
+      cCtx.save();
+      cCtx.translate(c.x, c.y);
+      cCtx.rotate((c.rot * Math.PI) / 180);
+      cCtx.fillStyle = c.color;
+      cCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      cCtx.restore();
+    }
+
+    if (activeCount > 0) {
+      requestAnimationFrame(animateConfetti);
+    } else {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confettiRunning = false;
+    }
+  }
+</script>
+</body>
+</html>

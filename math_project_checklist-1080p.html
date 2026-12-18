@@ -563,7 +563,7 @@
 <canvas id="confettiCanvas"></canvas>
 
 <header>
-  <div class="brand">📐 校內數學專題競賽｜格式檢核</div>
+  <div class="brand">📐 校內數學專題競賽｜格式檢核 <span style="font-size: 0.82rem; font-weight: 600; color: #64748b; margin-left: 6px;">（中學生網站 114 學年度・114/06/10 修訂）</span></div>
   <div class="timer-box">
     <span>⏱️ <span id="timerText">05:00</span></span>
     <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">開始</button>
@@ -582,7 +582,8 @@
     <h1 class="stagger stagger-2">校內數學專題競賽<br>小論文格式逐項檢核</h1>
     <p class="key-point stagger stagger-3">
       一頁一項，請對照你們的專題檔案逐一確認。<br>
-      每頁皆可<strong>「勾選完成」</strong>並點擊<strong>「查看範例」</strong>對照標準寫法。
+      每頁皆可<strong>「勾選完成」</strong>並點擊<strong>「查看範例」</strong>對照標準寫法。<br>
+      <span style="font-size: 0.96rem; color: #0d9488; font-weight: 700;">※ 規範依據：中學生網站現行版（114 學年度，114/06/10 修訂）「全國高級中等學校小論文寫作比賽格式說明」</span>
     </p>
     <div class="grid-3 stagger stagger-4">
       <div class="mini-card">
@@ -593,7 +594,7 @@
       <div class="mini-card">
         <div class="num">ITEM 04 - 06</div>
         <div class="ttl">公式・圖表・引註</div>
-        <div class="sub">斜體規則與圖下表上原則</div>
+        <div class="sub">斜體規則、圖表上方靠左與引註</div>
       </div>
       <div class="mini-card">
         <div class="num">ITEM 07 & 總結</div>
@@ -617,7 +618,7 @@
     </div>
 
     <div class="example-drawer stagger stagger-5" id="ex-0">
-      <div class="ex-title">📌 標準六大主題架構（標題編號須一致）</div>
+      <div class="ex-title">📌 標準六大主題架構（依據：中學生網站現行版，114/06/10 修訂）</div>
       <div class="grid-3">
         <div class="mini-card"><div class="num">壹、前言</div><div class="sub">研究動機、研究目的</div></div>
         <div class="mini-card"><div class="num">貳、文獻探討</div><div class="sub">名詞定義、先備定理</div></div>
@@ -629,12 +630,12 @@
     </div>
   </section>
 
-  <!-- 第 3 頁：檢核 2（頁數與邊界） -->
+  <!-- 第 3 頁：檢核 2（頁數、禁放封面頁、邊界、頁首與頁尾） -->
   <section class="slide">
     <span class="pill accent stagger stagger-1">檢核項目 2 / 7｜篇幅與版面</span>
-    <h2 class="stagger stagger-2">2. 本文頁數是否落在「4 ～ 10 頁」合理範圍內？</h2>
+    <h2 class="stagger stagger-2">2. 總篇幅是否「4 ～ 10 頁」、無封面頁且頁首頁尾合規？</h2>
     <p class="key-point stagger stagger-3">
-      <strong>不含封面與參考文獻</strong>，本文必須介於 4 到 10 頁之間，且每頁皆須標示頁碼。
+      <strong>總篇幅 4～10 頁（含參考文獻與附錄）</strong>；作品<strong>不可放封面頁</strong>，含封面頁會被直接淘汰。
     </p>
 
     <div class="action-row stagger stagger-4">
@@ -643,76 +644,62 @@
     </div>
 
     <div class="example-drawer stagger stagger-5" id="ex-1">
-      <div class="ex-title">📌 版面與頁數計算標準</div>
+      <div class="ex-title">📌 114 學年度版面、頁首頁尾與篇幅標準（114/06/10 修訂）</div>
       <div class="vs-grid">
         <div class="box-bad">
-          <strong>❌ 常見錯誤：</strong><br>
-          • 把封面頁與參考文獻算進去才剛好 4 頁（實際本文只有 2 頁）。<br>
-          • 忘記插入頁碼，或上下左右邊界留太窄。
+          <strong>❌ 常見違規（恐遭淘汰或扣分）：</strong><br>
+          • 作品放了封面頁（官方規定<strong>含封面頁直接淘汰</strong>）。<br>
+          • 誤以為參考文獻或附錄不算頁數，導致總頁數超過 10 頁。<br>
+          • 頁首漏放篇名，或篇名與報名系統登載名稱不一致。
         </div>
         <div class="box-good">
           <strong>⭕ 正確標準：</strong><br>
-          • <strong>紙張與邊界</strong>：A4 直式橫書，上下左右邊界皆設為 <strong>2 cm</strong>。<br>
-          • <strong>頁數與頁碼</strong>：本文（壹～伍）共 4～10 頁，頁尾置中插入頁碼。
+          • <strong>紙張與邊界</strong>：A4 直式橫書，上下左右邊界皆為 <strong>2 cm</strong>。<br>
+          • <strong>頁數與封面</strong>：總篇幅 <strong>4～10 頁</strong>（含參考文獻與附錄），<strong>不放封面頁</strong>。<br>
+          • <strong>頁首與頁尾</strong>：每頁頁首放「小論文篇名」（須與報名登載完全相同）、頁尾放「頁碼」，皆 <strong>10 級字、置中</strong>。
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 第 4 頁：檢核 3（標題與內文字體規定） -->
+  <!-- 第 4 頁：檢核 3（字體、字級、顏色與單行間距規定） -->
   <section class="slide">
-    <span class="pill accent stagger stagger-1">檢核項目 3 / 7｜字體與字級規範</span>
-    <h2 class="stagger stagger-2">3. 標題、內文與英數字的「字體與大小」是否統一？</h2>
+    <span class="pill accent stagger stagger-1">檢核項目 3 / 7｜字體與段落規範</span>
+    <h2 class="stagger stagger-2">3. 全篇是否「新細明體 12 級、黑色、單行間距」？</h2>
     <p class="key-point stagger stagger-3">
-      全篇不可混用多種中文字型；<strong>中文</strong>與<strong>英數字</strong>須分開設定標準字體。
+      <strong>標題也不放大</strong>；全篇禁用底線、斜體、粗體（原文引用、參考文獻書名／期刊名，及數學變數斜體例外）。
     </p>
 
     <div class="action-row stagger stagger-4">
-      <button class="btn-check" id="chk-2" onclick="toggleCheck(2)">⬜ 我們已統一全篇字體與字級</button>
-      <button class="btn-example" onclick="toggleExample('ex-2')">💡 點擊查看字體與字級規定表</button>
+      <button class="btn-check" id="chk-2" onclick="toggleCheck(2)">⬜ 我們已統一字體、顏色與單行間距</button>
+      <button class="btn-example" onclick="toggleExample('ex-2')">💡 點擊查看正確字體與段落規定</button>
     </div>
 
     <div class="example-drawer stagger stagger-5" id="ex-2">
-      <div class="ex-title">📌 小論文通用字體、字級與行距規範</div>
+      <div class="ex-title">📌 114 學年度全國高級中等學校小論文比賽標準規範（114/06/10 修訂）</div>
       <table class="font-table">
         <thead>
           <tr>
             <th>項目</th>
-            <th>中文字型</th>
-            <th>英數字型</th>
-            <th>建議字級與格式</th>
+            <th>規定內容</th>
+            <th>補充說明 / 例外</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>論文大標題</strong></td>
-            <td>標楷體（或新細明體）</td>
-            <td>Times New Roman</td>
-            <td><strong>16 ～ 18 pt</strong>，粗體、置中</td>
+            <td><strong>字型、級數與顏色</strong></td>
+            <td>中文 <strong>新細明體 12 級</strong>、英文 <strong>Times New Roman 12 級</strong>、<strong>黑色</strong></td>
+            <td>標題也不放大；頁首篇名與頁尾頁碼須為 10 級字</td>
           </tr>
           <tr>
-            <td><strong>大章節標題（壹、貳…）</strong></td>
-            <td>標楷體（或新細明體）</td>
-            <td>Times New Roman</td>
-            <td><strong>14 pt</strong>，粗體、靠左對齊</td>
+            <td><strong>字形樣式限制</strong></td>
+            <td>不可使用 <strong>底線、斜體、粗體</strong></td>
+            <td>原文引用、參考文獻書名與期刊名除外；<strong>數學變數斜體</strong>屬學門標準不受限</td>
           </tr>
           <tr>
-            <td><strong>次標題（一、二…）</strong></td>
-            <td>標楷體（或新細明體）</td>
-            <td>Times New Roman</td>
-            <td><strong>12 pt</strong>，粗體、靠左對齊</td>
-          </tr>
-          <tr>
-            <td><strong>本文段落文字</strong></td>
-            <td>新細明體（或標楷體）</td>
-            <td>Times New Roman</td>
-            <td><strong>12 pt</strong>，標準字重，<strong>1.2 ～ 1.5 倍行距</strong>，首行縮排 2 字元</td>
-          </tr>
-          <tr>
-            <td><strong>圖表標題與註解</strong></td>
-            <td>標楷體 / 新細明體</td>
-            <td>Times New Roman</td>
-            <td><strong>10 ～ 11 pt</strong>，置中對齊</td>
+            <td><strong>行距與段落排版</strong></td>
+            <td><strong>單行間距</strong>；<strong>標題單獨成行</strong>、<strong>段落開頭整齊一致</strong></td>
+            <td>不使用 1.2～1.5 倍行距；保持版面整齊、一致</td>
           </tr>
         </tbody>
       </table>
@@ -733,7 +720,7 @@
     </div>
 
     <div class="example-drawer stagger stagger-5" id="ex-3">
-      <div class="ex-title">📌 數學符號正斜體對照</div>
+      <div class="ex-title">📌 數學符號正斜體對照（數學學門標準；格式依據：中學生網站現行版，114/06/10 修訂）</div>
       <div class="vs-grid">
         <div class="box-bad">
           <strong>❌ 錯誤寫法：</strong><br>
@@ -747,31 +734,31 @@
     </div>
   </section>
 
-  <!-- 第 6 頁：檢核 5（圖表位置與文圖呼應） -->
+  <!-- 第 6 頁：檢核 5（圖表標題皆上方靠左、下方資料來源） -->
   <section class="slide">
     <span class="pill accent stagger stagger-1">檢核項目 5 / 7｜圖表規範</span>
-    <h2 class="stagger stagger-2">5. 圖表符合「圖下表上」且在內文中有解釋嗎？</h2>
+    <h2 class="stagger stagger-2">5. 圖與表標題皆「放上方、靠左」且下方註明來源嗎？</h2>
     <p class="key-point stagger stagger-3">
-      所有圖表必須連續編號，先在內文提到<strong>「如圖 1 所示」</strong>，再緊接著放入圖表。
+      現行規定<strong>不是圖下表上</strong>：圖與表的編號及標題<strong>都放上方、靠左</strong>；下方須註明資料來源。
     </p>
 
     <div class="action-row stagger stagger-4">
-      <button class="btn-check" id="chk-4" onclick="toggleCheck(4)">⬜ 我們已檢查所有圖表標題位置</button>
+      <button class="btn-check" id="chk-4" onclick="toggleCheck(4)">⬜ 我們已檢查所有圖表標題與來源</button>
       <button class="btn-example" onclick="toggleExample('ex-4')">💡 點擊查看圖表標示範例</button>
     </div>
 
     <div class="example-drawer stagger stagger-5" id="ex-4">
-      <div class="ex-title">📌 「圖下表上」標準位置示範</div>
+      <div class="ex-title">📌 圖與表標題皆「上方靠左」，下方註明來源（依據：中學生網站現行版，114/06/10 修訂）</div>
       <div class="vs-grid">
-        <div class="box-good" style="text-align: center;">
-          <strong>【圖片標題放下方】</strong><br>
-          <div style="margin: 10px auto; padding: 12px; background: white; border: 1.5px dashed #16a34a; border-radius: 8px; width: 70%;">📐 [幾何構造示意圖]</div>
+        <div class="box-good" style="text-align: left;">
           <span style="font-size: 1rem; font-weight: 800;">圖 1 正三角形內接圓構造圖</span>
+          <div style="margin: 8px 0; padding: 12px; background: white; border: 1.5px dashed #16a34a; border-radius: 8px; text-align: center;">📐 [幾何構造示意圖]</div>
+          <span style="font-size: 0.92rem;">資料來源：研究者自行繪製</span>
         </div>
-        <div class="box-good" style="text-align: center;">
-          <strong>【表格標題放上方】</strong><br>
+        <div class="box-good" style="text-align: left;">
           <span style="font-size: 1rem; font-weight: 800;">表 1 不同階數之遞迴解比較表</span>
-          <div style="margin: 10px auto; padding: 12px; background: white; border: 1.5px solid #16a34a; border-radius: 8px; width: 80%;">n=1 | n=2 | n=3 數據列</div>
+          <div style="margin: 8px 0; padding: 12px; background: white; border: 1.5px solid #16a34a; border-radius: 8px; text-align: center;">n=1 | n=2 | n=3 數據列</div>
+          <span style="font-size: 0.92rem;">資料來源：研究者自行整理</span>
         </div>
       </div>
     </div>
@@ -780,9 +767,9 @@
   <!-- 第 7 頁：檢核 6（APA 引註與參考文獻） -->
   <section class="slide">
     <span class="pill accent stagger stagger-1">檢核項目 6 / 7｜引註與文獻</span>
-    <h2 class="stagger stagger-2">6. 內文引註與文末「APA 參考文獻」一一對應嗎？</h2>
+    <h2 class="stagger stagger-2">6. 參考文獻是否「至少 3 篇、不全為網路資源」且與引註對應？</h2>
     <p class="key-point stagger stagger-3">
-      引用他人定理、書籍或網路資料須在內文標註出處，且<strong>避免直接引用維基百科</strong>。
+      引用他人定理或資料須於內文標註出處，文末須列<strong>至少 3 篇（不能全部是網路資源）</strong>，且避免引用維基百科。
     </p>
 
     <div class="action-row stagger stagger-4">
@@ -791,50 +778,51 @@
     </div>
 
     <div class="example-drawer stagger stagger-5" id="ex-5">
-      <div class="ex-title">📌 內文引註與文末條列對應範例</div>
+      <div class="ex-title">📌 內文引註與文末條列對應範例（依據：中學生網站現行版，114/06/10 修訂）</div>
       <div class="vs-grid">
         <div class="box-good">
           <strong>① 內文寫法（夾註）：</strong><br>
           根據費氏數列的性質（王小明，2023），相鄰兩項之比值會趨近於黃金比例。
         </div>
         <div class="box-good">
-          <strong>② 文末「陸、參考文獻」寫法：</strong><br>
-          王小明（2023）。<strong>趣味數列與幾何之美</strong>。台北：數學教育出版社。
+          <strong>② 文末「陸、參考文獻」寫法（中文書籍）：</strong><br>
+          王小明（2023）。<strong>趣味數列與幾何之美</strong>。數學教育出版社。<br>
+          <span style="font-size: 0.88rem; color: #15803d;">（格式：作者（出版年）。<strong>書名</strong>。出版者。不寫出版地、書名不斜體）</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 第 8 頁：檢核 7（定稿轉存 PDF 檢查） -->
+  <!-- 第 8 頁：檢核 7（匿名原則與 PDF 轉檔 ≤ 5MB 檢查） -->
   <section class="slide">
-    <span class="pill accent stagger stagger-1">檢核項目 7 / 7｜交件前最後動作</span>
-    <h2 class="stagger stagger-2">7. 定稿後已轉存「PDF」並確認無跑版嗎？</h2>
+    <span class="pill accent stagger stagger-1">檢核項目 7 / 7｜匿名與 PDF 上傳檢查</span>
+    <h2 class="stagger stagger-2">7. 已匿名、轉存「PDF ≤ 5MB」且確認無跑版嗎？</h2>
     <p class="key-point stagger stagger-3">
-      Word 檔在不同電腦開啟極易發生<strong>公式亂碼、字體替換或圖表跳頁</strong>，務必轉檔確認。
+      <strong>題目、內文、附錄皆不可出現作者身分資料</strong>（姓名、班級、校名等），且轉存後的 PDF 檔案<strong>不可超過 5MB</strong>。
     </p>
 
     <div class="action-row stagger stagger-4">
-      <button class="btn-check" id="chk-6" onclick="toggleCheck(6)">⬜ 我們已完成 PDF 轉檔與檢查</button>
-      <button class="btn-example" onclick="toggleExample('ex-6')">💡 點擊查看轉檔檢查清單</button>
+      <button class="btn-check" id="chk-6" onclick="toggleCheck(6)">⬜ 我們已完成匿名、PDF 與跑版檢查</button>
+      <button class="btn-example" onclick="toggleExample('ex-6')">💡 點擊查看交件前檢查清單</button>
     </div>
 
     <div class="example-drawer stagger stagger-5" id="ex-6">
-      <div class="ex-title">📌 PDF 打開後必看的三個地方</div>
+      <div class="ex-title">📌 PDF 打開後必看的三件事（依據：中學生網站現行版，114/06/10 修訂）</div>
       <div class="grid-3">
         <div class="mini-card">
           <div class="num">CHECK A</div>
-          <div class="ttl">公式符號是否完整</div>
-          <div class="sub">確認根號、分數線、希臘字母沒有變成亂碼或方框。</div>
+          <div class="ttl">確認完全匿名</div>
+          <div class="sub">題目、內文與附錄不可有任何作者姓名、校名或身分線索。</div>
         </div>
         <div class="mini-card">
           <div class="num">CHECK B</div>
-          <div class="ttl">有無多餘空白頁</div>
-          <div class="sub">確認章節之間沒有因為換頁符號產生整頁空白。</div>
+          <div class="ttl">檔案不超過 5MB</div>
+          <div class="sub">若圖檔過大導致超過 5MB，請適度壓縮圖片後再轉 PDF。</div>
         </div>
         <div class="mini-card">
           <div class="num">CHECK C</div>
-          <div class="ttl">標題是否被切斷</div>
-          <div class="sub">避免「表 1 標題在上一頁底部、表格卻跑到下一頁」。</div>
+          <div class="ttl">公式與排版無跑版</div>
+          <div class="sub">確認無亂碼、無多餘空白頁、圖表標題與圖表未被切斷。</div>
         </div>
       </div>
     </div>

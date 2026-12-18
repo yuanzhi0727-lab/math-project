@@ -84,6 +84,40 @@
     gap: 10px;
   }
 
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #eff6ff;
+    color: var(--primary);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .home-btn:hover {
+    background: var(--primary-bright);
+    border-color: var(--primary-bright);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+  }
+
+  .home-btn:active {
+    transform: scale(0.96);
+  }
+
   .timer-box {
     display: flex;
     align-items: center;
@@ -510,9 +544,15 @@
   @media (max-width: 768px) {
     header {
       padding: 10px 16px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .brand {
       font-size: 0.96rem;
+    }
+    .home-btn {
+      padding: 5px 12px;
+      font-size: 0.85rem;
     }
     main {
       padding: 12px 12px 78px 12px;
@@ -564,10 +604,13 @@
 
 <header>
   <div class="brand">📐 校內數學專題競賽｜格式檢核 <span style="font-size: 0.82rem; font-weight: 600; color: #64748b; margin-left: 6px;">（中學生網站 114 學年度・114/06/10 修訂）</span></div>
-  <div class="timer-box">
-    <span>⏱️ <span id="timerText">05:00</span></span>
-    <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">開始</button>
-    <button class="timer-btn reset" onclick="resetTimer()">重設</button>
+  <div class="header-right">
+    <a href="index.html" class="home-btn">🏠 回到主選單</a>
+    <div class="timer-box">
+      <span>⏱️ <span id="timerText">05:00</span></span>
+      <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">開始</button>
+      <button class="timer-btn reset" onclick="resetTimer()">重設</button>
+    </div>
   </div>
 </header>
 <div class="progress-track">
